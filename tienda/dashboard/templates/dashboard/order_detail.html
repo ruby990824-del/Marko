@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-12">
+    <a href="{% url 'dashboard:index' %}" class="inline-flex items-center gap-2 text-gray-400 hover:text-indigo-600 font-bold mb-8 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        VOLVER AL PANEL
+    </a>
+
+    <div class="bg-white rounded-[3rem] shadow-2xl shadow-gray-100 border border-gray-50 overflow-hidden">
+        <div class="p-10 border-b border-gray-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gray-50/30">
+            <div>
+                <span class="text-[10px] font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full uppercase tracking-widest">Resumen de Venta</span>
+                <h1 class="text-4xl font-black text-gray-900 mt-2">Pedido #{{ order.id }}</h1>
+                <p class="text-gray-400 font-medium mt-1">Realizado el {{ order.created|date:"d M, Y" }}</p>
+            </div>
+            <div class="text-right">
+                {% if order.paid %}
+                    <span class="px-6 py-3 bg-green-100 text-green-700 rounded-2xl font-black text-xs uppercase shadow-sm border border-green-200">
+                        ✅ Pago Visa Débito Confirmado
+                    </span>
+                {% else %}
+                    <span class="px-6 py-3 bg-amber-100 text-amber-700 rounded-2xl font-black text-xs uppercase shadow-sm border border-amber-200">
+                        ⏳ Pendiente de Cobro
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+            <div class="p-10 border-b lg:border-b-0 lg:border-r border-gray-50 space-y-8">
+                <div>
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Información del Cliente</h3>
+                    <p class="text-gray-900 font-black text-lg">{{ order.first_name }} {{ order.last_name }}</p>
+                    <p class="text-gray-500 font-medium">{{ order.email }}</p>
+                </div>
+                <div>
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Dirección de Envío</h3>
+                    <div class="text-gray-600 font-medium leading-relaxed">
+                        <p>{{ order.address }}</p>
+                        <p>{{ order.postal_code }} - {{ order.city }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 p-10 bg-white">
+                <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">Artículos en este Pedido</h3>
+                <div class="space-y-4">
+                    {% for item in order.items.all %}
+                    <div class="flex justify-between items-center p-4 rounded-2xl border border-gray-50 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center font-black text-indigo-600">
+                                {{ item.quantity }}x
+                            </div>
+                            <div>
+                                <p class="text-sm font-black text-gray-900">{{ item.product.name }}</p>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">${{ item.price }} c/u</p>
+                            </div>
+                        </div>
+                        <p class="text-sm font-black text-gray-900">${{ item.get_cost }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-10 pt-8 border-t border-gray-100">
+                    <div class="flex justify-between items-center text-2xl font-black">
+                        <span class="text-gray-400 uppercase text-xs tracking-[0.2em]">Total Cobrado</span>
+                        <span class="text-indigo-600">${{ order.get_total_cost }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

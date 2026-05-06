@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-16 transition-colors duration-300">
+    
+    <div class="text-center mb-16">
+        <span class="text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-[0.3em] text-xs">Atención al Cliente</span>
+        <h1 class="text-5xl md:text-6xl font-black text-gray-900 dark:text-white tracking-tighter uppercase mt-4">Ponte en Contacto</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-20">
+        
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-white dark:bg-gray-900 p-8 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-xl transition-all">
+                <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                <h3 class="font-black text-gray-900 dark:text-white uppercase text-sm tracking-widest mb-2">Escríbenos</h3>
+                <p class="text-gray-500 dark:text-gray-400 font-medium">soporte@tutienda.com</p>
+                <p class="text-gray-500 dark:text-gray-500 text-xs mt-1">Respuesta en menos de 24h.</p>
+            </div>
+
+            <a href="https://www.google.com/maps/search/?api=1&query=23.1136,-82.3666" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="block bg-white dark:bg-gray-900 p-8 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-xl transition-all group">
+                <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </div>
+                <h3 class="font-black text-gray-900 dark:text-white uppercase text-sm tracking-widest mb-2">Visítanos</h3>
+                <p class="text-gray-500 dark:text-gray-400 font-medium text-sm leading-relaxed">Punto de Entrega Autorizado<br>La Habana, Cuba.</p>
+                <span class="text-xs text-indigo-500 font-bold mt-4 block uppercase tracking-tighter group-hover:translate-x-2 transition-transform">Toca para obtener la ruta →</span>
+            </a>
+        </div>
+
+        <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-900 rounded-[3rem] p-8 md:p-12 shadow-2xl border border-gray-50 dark:border-gray-800">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="mb-8 p-4 bg-indigo-600 text-white rounded-2xl font-black text-center animate-bounce">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-black text-gray-400 dark:text-gray-500 uppercase ml-2">Nombre Completo</label>
+                            <div class="contact-input-wrapper">
+                                {{ form.name }}
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-black text-gray-400 dark:text-gray-500 uppercase ml-2">Correo Electrónico</label>
+                            <div class="contact-input-wrapper">
+                                {{ form.email }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-black text-gray-400 dark:text-gray-500 uppercase ml-2">Asunto</label>
+                        <div class="contact-input-wrapper">
+                            {{ form.subject }}
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-black text-gray-400 dark:text-gray-500 uppercase ml-2">Tu Mensaje</label>
+                        <div class="contact-input-wrapper">
+                            {{ form.message }}
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gray-900 dark:bg-indigo-600 text-white py-5 rounded-[1.5rem] font-black text-lg hover:bg-indigo-700 transition-all transform hover:-translate-y-1 shadow-xl">
+                        Enviar Consulta
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-24">
+        <div class="flex flex-col items-center text-center mb-10">
+            <h2 class="text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Nuestra Ubicación</h2>
+            <div class="w-20 h-1.5 bg-indigo-600 rounded-full mt-4"></div>
+        </div>
+        
+        <a href="https://www.google.com/maps/search/?api=1&query=La+Habana+Cuba" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           class="block relative w-full h-[500px] rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white dark:border-gray-800 transition-all bg-gray-100 group">
+            
+            <div class="absolute inset-0 bg-indigo-600/10 opacity-0 group-hover:opacity-100 transition-opacity z-20 flex items-center justify-center pointer-events-none">
+                <div class="bg-white/95 dark:bg-gray-900/95 p-5 rounded-2xl shadow-2xl backdrop-blur-sm transform scale-90 group-hover:scale-100 transition-transform duration-300">
+                    <span class="text-gray-900 dark:text-white font-black uppercase text-sm italic">Abrir ubicación exacta →</span>
+                </div>
+            </div>
+
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d234900.2281084279!2d-82.366592!3d23.113592!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1ses!2scu!4v1700000000000!5m2!1ses!2scu" 
+                width="100%" 
+                height="100%" 
+                style="border:0;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade"
+                class="dark:grayscale dark:invert dark:opacity-80 transition-all pointer-events-none z-10">
+            </iframe>
+        </a>
+    </div>
+</div>
+
+<style>
+    /* Tus estilos de inputs (mantenidos iguales) */
+    .contact-input-wrapper input, .contact-input-wrapper textarea {
+        width: 100%; padding: 1rem 1.5rem; border-radius: 1.25rem; background-color: #F9FAFB;
+        border: 1px solid #F3F4F6; color: #111827; font-weight: 500; transition: all 0.3s ease; outline: none;
+    }
+    .dark .contact-input-wrapper input, .dark .contact-input-wrapper textarea {
+        background-color: #1F2937; border-color: #374151; color: #F9FAFB;
+    }
+    input:focus, textarea:focus {
+        background-color: white !important; border-color: #4F46E5 !important;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1) !important;
+    }
+    .dark input:focus, .dark textarea:focus {
+        background-color: #111827 !important; border-color: #6366F1 !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2) !important;
+    }
+</style>
+{% endblock %}

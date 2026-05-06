@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-16">
+    <div class="bg-white/80 dark:bg-gray-900/50 p-8 rounded-[2.5rem] border border-slate-300 dark:border-gray-800 shadow-2xl backdrop-blur-md">
+        
+        <h1 class="text-2xl font-black mb-2 text-slate-900 dark:text-white text-center uppercase italic tracking-tighter">Pago con Tarjeta</h1>
+        <p class="text-slate-500 dark:text-gray-500 mb-8 text-center text-xs font-bold tracking-widest uppercase">
+            Pedido #{{ order.id }} — Total: <span class="text-indigo-600 dark:text-indigo-400">${{ order.get_total_cost }}</span>
+        </p>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-[10px] font-black text-slate-500 dark:text-gray-500 uppercase mb-2 tracking-widest ml-1">Nombre en la tarjeta</label>
+                <input type="text" required 
+                    class="w-full p-4 bg-slate-100 dark:bg-[#0b0f1a] border border-slate-300 dark:border-gray-800 rounded-2xl text-slate-900 dark:text-white focus:border-indigo-500 outline-none transition-all placeholder-slate-400 dark:placeholder-gray-700"
+                    placeholder="Como aparece en el plástico">
+            </div>
+            
+            <div>
+                <label class="block text-[10px] font-black text-slate-500 dark:text-gray-500 uppercase mb-2 tracking-widest ml-1">Número de tarjeta</label>
+                <div class="relative">
+                    <input type="text" placeholder="XXXX XXXX XXXX XXXX" required 
+                        class="w-full p-4 bg-slate-100 dark:bg-[#0b0f1a] border border-slate-300 dark:border-gray-800 rounded-2xl text-slate-900 dark:text-white focus:border-indigo-500 outline-none transition-all placeholder-slate-400 dark:placeholder-gray-700">
+                    <div class="absolute right-4 top-4 text-indigo-600 dark:text-indigo-400 font-black italic text-xs tracking-tighter">VISA</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 dark:text-gray-500 uppercase mb-2 tracking-widest ml-1">Vencimiento</label>
+                    <input type="text" placeholder="MM/AA" required 
+                        class="w-full p-4 bg-slate-100 dark:bg-[#0b0f1a] border border-slate-300 dark:border-gray-800 rounded-2xl text-slate-900 dark:text-white focus:border-indigo-500 outline-none transition-all placeholder-slate-400 dark:placeholder-gray-700 text-center">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 dark:text-gray-500 uppercase mb-2 tracking-widest ml-1">CVC/CVV</label>
+                    <input type="text" placeholder="123" required 
+                        class="w-full p-4 bg-slate-100 dark:bg-[#0b0f1a] border border-slate-300 dark:border-gray-800 rounded-2xl text-slate-900 dark:text-white focus:border-indigo-500 outline-none transition-all placeholder-slate-400 dark:placeholder-gray-700 text-center">
+                </div>
+            </div>
+
+            <button type="submit" 
+                class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-900/40 mt-4 uppercase italic tracking-tighter">
+                Confirmar Pago de ${{ order.get_total_cost }}
+            </button>
+            
+            <div class="flex items-center justify-center gap-2 mt-4 opacity-50 dark:opacity-30">
+                <svg class="w-4 h-4 text-slate-400 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-[9px] text-slate-500 dark:text-gray-400 font-bold uppercase tracking-widest text-center">Transacción encriptada y segura</span>
+            </div>
+        </form>
+    </div>
+</div> 
+{% endblock %}

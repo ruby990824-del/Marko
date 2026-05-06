@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Factura - Orden {{ order.id }}</title>
+    <style>
+        body { font-family: sans-serif; color: #333; margin: 30px; }
+        .header { text-align: center; border-bottom: 2px solid #eee; padding-bottom: 20px; }
+        .details { margin: 20px 0; width: 100%; border-collapse: collapse; }
+        .details th, .details td { padding: 10px; border: 1px solid #eee; text-align: left; }
+        .total { text-align: right; font-size: 1.5em; font-weight: bold; margin-top: 20px; }
+        .badge { background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 10px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Factura de Compra</h1>
+        <p>Orden #{{ order.id }} - <span class="badge">Pagado</span></p>
+    </div>
+
+    <h3>Datos del Cliente:</h3>
+    <p>
+        <strong>Nombre:</strong> {{ order.first_name }} {{ order.last_name }}<br>
+        <strong>Email:</strong> {{ order.email }}<br>
+        <strong>Dirección:</strong> {{ order.address }}, {{ order.city }}
+    </p>
+
+    <table class="details">
+        <thead>
+            <tr style="background: #f9fafb;">
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>${{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.get_cost }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total">
+        Total Pagado: ${{ order.get_total_cost }}
+    </div>
+
+    <div style="margin-top: 50px; text-align: center; color: #999; font-size: 0.8em;">
+        Gracias por su compra en nuestra tienda online.
+    </div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10">
+    <div class="flex flex-col md:flex-row gap-8">
+        
+        <div class="md:w-64 space-y-2">
+            <h2 class="text-xs font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-4">Gestión</h2>
+            <a href="{% url 'dashboard:index' %}" class="block p-4 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-100 dark:shadow-none">📊 Resumen General</a>
+            
+            <a href="{% url 'products:product_list' %}" class="block p-4 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 rounded-2xl font-bold hover:bg-gray-50 dark:hover:bg-gray-800 border border-transparent dark:border-gray-800 transition-all">
+                📦 Inventario
+            </a>
+            
+            <a href="{% url 'orders:order_list' %}" class="block p-4 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 rounded-2xl font-bold hover:bg-gray-50 dark:hover:bg-gray-800 border border-transparent dark:border-gray-800 transition-all">
+                💳 Ventas Visa
+            </a>
+        </div>
+
+        <div class="flex-1">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm">
+                    <p class="text-gray-400 dark:text-gray-500 text-xs font-bold uppercase mb-1">Ingresos Reales</p>
+                    <p class="text-3xl font-black text-gray-900 dark:text-white">${{ total_ventas }}</p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm">
+                    <p class="text-gray-400 dark:text-gray-500 text-xs font-bold uppercase mb-1">Por Cobrar</p>
+                    <p class="text-3xl font-black text-amber-500">{{ pedidos_pendientes }}</p>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm">
+                    <p class="text-gray-400 dark:text-gray-500 text-xs font-bold uppercase mb-1">Stock Crítico</p>
+                    <p class="text-3xl font-black text-red-500">{{ productos_poco_stock.count }}</p>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-gray-50 dark:border-gray-800">
+                    <h3 class="font-black text-gray-900 dark:text-white">Últimas Transacciones</h3>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 dark:bg-gray-800/50 text-gray-400 dark:text-gray-500 text-[10px] uppercase font-bold">
+                            <tr>
+                                <th class="p-4">ID</th>
+                                <th class="p-4">Cliente</th>
+                                <th class="p-4">Estado</th>
+                                <th class="p-4 text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
+                            {% for order in ultimos_pedidos %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
+                                <td class="p-4 font-bold text-gray-900 dark:text-white">#{{ order.id }}</td>
+                                <td class="p-4 text-gray-600 dark:text-gray-400">{{ order.email }}</td>
+                                <td class="p-4">
+                                    {% if order.paid %}
+                                        <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+                                            Pagado
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+                                            Pendiente
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 text-right font-black text-gray-900 dark:text-white">
+                                    ${{ order.get_total_cost }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12 transition-colors duration-300">
+    <div class="flex flex-col md:flex-row gap-8">
+        
+        <aside class="w-full md:w-64">
+            <h2 class="text-xs font-black mb-4 text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] border-b border-slate-300 dark:border-slate-800 pb-2">Destacados</h2>
+            <div class="mb-8">
+                <a href="{% url 'products:product_list' %}" class="flex items-center justify-between p-4 bg-slate-800 dark:bg-indigo-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-black transition-all group">
+                    <span>Ofertas Visa</span>
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </a>
+            </div>
+
+            <h2 class="text-xs font-black mb-4 text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] border-b border-slate-300 dark:border-slate-800 pb-2">Categorías</h2>
+            <ul class="space-y-1 mb-8">
+                <li><a href="{% url 'products:product_list' %}" class="block p-3 rounded-xl text-xs font-bold uppercase tracking-tighter {% if not category and not is_offers_page %}bg-indigo-600 text-white shadow-md{% else %}text-slate-600 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-800{% endif %} transition-all">Todos</a></li>
+                {% for c in categories %}
+                <li><a href="{{ c.get_absolute_url }}" class="block p-3 rounded-xl text-xs font-bold uppercase tracking-tighter {% if category.slug == c.slug %}bg-indigo-600 text-white shadow-md{% else %}text-slate-600 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-800{% endif %} transition-all">{{ c.name }}</a></li>
+                {% endfor %}
+            </ul>
+
+            <h2 class="text-xs font-black mb-4 text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] border-b border-slate-300 dark:border-slate-800 pb-2">Precio</h2>
+            <form action="." method="get" class="space-y-3">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                <div class="flex gap-2">
+                    <input type="number" name="min_price" value="{{ min_price|default:'' }}" placeholder="Min" class="w-1/2 p-3 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl outline-none text-xs focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white">
+                    <input type="number" name="max_price" value="{{ max_price|default:'' }}" placeholder="Max" class="w-1/2 p-3 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl outline-none text-xs focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white">
+                </div>
+                <button type="submit" class="w-full bg-slate-800 dark:bg-indigo-600 text-white font-black py-3 rounded-xl hover:bg-black transition-all text-[10px] uppercase tracking-widest shadow-md">Aplicar</button>
+            </form>
+        </aside>
+
+        <main class="flex-1">
+            <div class="mb-8">
+                <form action="{% url 'products:product_list' %}" method="get" class="flex gap-2">
+                    <div class="relative flex-grow">
+                        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Buscar con Visa Débito..." class="w-full pl-6 pr-12 py-4 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-[2rem] focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white outline-none transition-all shadow-inner">
+                        <button type="submit" class="absolute right-6 top-4 text-slate-400 hover:text-indigo-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="flex items-center justify-between mb-8 px-2">
+                <h1 class="text-2xl font-black text-slate-900 dark:text-white uppercase italic tracking-tighter">
+                    {% if is_offers_page %}Ofertas Visa{% elif category %}{{ category.name }}{% else %}Tienda{% endif %}
+                </h1>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-300 dark:bg-slate-800 px-4 py-1.5 rounded-full font-black uppercase tracking-widest">{{ products.count }} Items</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for product in products %}
+                <div class="bg-slate-100 dark:bg-slate-900 border border-slate-300/50 dark:border-slate-800 rounded-[2.5rem] p-4 shadow-sm hover:shadow-xl hover:shadow-slate-400/20 dark:hover:shadow-none transition-all group relative">
+                    
+                    <div class="absolute top-6 left-6 z-10">
+                        <span class="bg-indigo-600 text-white text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest">Visa Offer</span>
+                    </div>
+
+                    <a href="{{ product.get_absolute_url }}" class="block">
+                        <div class="overflow-hidden rounded-[2rem] mb-5 aspect-square bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 {% if product.stock <= 0 %}grayscale opacity-50{% endif %}">
+                            {% else %}
+                                <span class="text-slate-400 dark:text-slate-600 text-xs font-black italic">No Image</span>
+                            {% endif %}
+                        </div>
+                    </a>
+
+                    <div class="px-3 pb-2">
+                        <span class="text-indigo-600 dark:text-indigo-400 text-[9px] font-black uppercase tracking-widest">{{ product.category.name|default:"General" }}</span>
+                        
+                        <a href="{{ product.get_absolute_url }}" class="block mt-1">
+                            <h3 class="font-black text-slate-800 dark:text-white text-lg truncate group-hover:text-indigo-600 transition-colors uppercase italic">{{ product.name }}</h3>
+                        </a>
+                        
+                        <div class="mt-1 h-4">
+                            {% if product.stock > 0 %}
+                                <span class="text-[9px] font-black uppercase italic {% if product.stock < 5 %}text-orange-500{% else %}text-slate-400{% endif %}">
+                                    {% if product.stock < 5 %}
+                                        ⚠️ Bajo Stock: {{ product.stock }} unidades
+                                    {% else %}
+                                        ✓ En Stock: {{ product.stock }} unidades
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-[9px] font-black uppercase italic text-red-500">❌ Agotado</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex items-center justify-between mt-4">
+                            <div>
+                                <p class="text-slate-400 text-[10px] line-through font-bold">${{ product.price|add:50 }}</p>
+                                <p class="text-slate-900 dark:text-white font-black text-2xl">${{ product.price }}</p>
+                            </div>
+                            
+                            {% if product.stock > 0 %}
+                            <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="override" value="False">
+                                <button type="submit" class="bg-indigo-600 text-white p-4 rounded-2xl hover:bg-slate-900 transition-all shadow-lg shadow-indigo-500/20 group/btn">
+                                    <svg class="w-6 h-6 group-hover/btn:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                                </button>
+                            </form>
+                            {% else %}
+                            <div class="bg-slate-300 dark:bg-slate-800 text-slate-400 p-4 rounded-2xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full py-20 text-center">
+                    <p class="text-slate-400 font-black uppercase tracking-widest italic">No se encontraron productos</p>
+                    <a href="{% url 'products:product_list' %}" class="text-indigo-600 font-black text-xs uppercase mt-4 inline-block hover:underline italic">Limpiar filtros</a>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

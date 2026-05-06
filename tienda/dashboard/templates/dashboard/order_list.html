@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen text-slate-900 dark:text-white font-sans transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+        
+        <div class="flex flex-col lg:flex-row gap-12">
+            
+            <div class="lg:w-72 space-y-4 sidebar-anim">
+                <h2 class="text-[10px] font-black text-slate-400 dark:text-gray-500 uppercase tracking-[0.3em] mb-6 px-4">Administración</h2>
+                
+                <nav class="space-y-2">
+                    <a href="{% url 'dashboard:index' %}" class="flex items-center gap-4 p-4 bg-white dark:bg-[#0a0c14] text-slate-600 dark:text-gray-400 rounded-2xl font-bold border border-slate-200 dark:border-white/5 hover:border-indigo-500 transition-all">
+                        <span class="text-xl">📊</span> Panel Principal
+                    </a>
+                    
+                    <a href="#" class="flex items-center gap-4 p-4 bg-indigo-600 text-white rounded-2xl font-black italic uppercase shadow-xl shadow-indigo-600/20">
+                        <span class="text-xl">🛒</span> Pedidos
+                    </a>
+                    
+                    <a href="{% url 'products:product_list' %}" class="flex items-center gap-4 p-4 bg-white dark:bg-[#0a0c14] text-slate-600 dark:text-gray-400 rounded-2xl font-bold border border-slate-200 dark:border-white/5 hover:border-indigo-500 transition-all">
+                        <span class="text-xl">📦</span> Inventario
+                    </a>
+                </nav>
+            </div>
+
+            <div class="flex-1 space-y-8 main-content-anim">
+                <div class="bg-white dark:bg-[#0a0c14] rounded-[3rem] border border-slate-200 dark:border-white/5 p-8 lg:p-12 shadow-2xl">
+                    <div class="flex items-center justify-between mb-10">
+                        <h3 class="text-3xl font-black uppercase italic tracking-tighter text-slate-900 dark:text-white">
+                            📦 Gestión de <span class="text-indigo-600">Pedidos</span>
+                        </h3>
+                        <span class="bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-black px-4 py-2 rounded-full border border-indigo-600/20 uppercase">Visa Merchant</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-separate border-spacing-y-3">
+                            <thead>
+                                <tr class="text-slate-400 dark:text-gray-500 text-[10px] uppercase font-black tracking-widest">
+                                    <th class="px-6 py-4">Cliente</th>
+                                    <th class="px-6 py-4">Email</th>
+                                    <th class="px-6 py-4 text-center">Estado Pago Visa</th>
+                                    <th class="px-6 py-4 text-right">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-0">
+                                {% for pedido in pedidos %}
+                                <tr class="bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05] transition-all group">
+                                    <td class="px-6 py-6 rounded-l-2xl font-bold text-slate-900 dark:text-white text-sm">
+                                        {{ pedido.first_name }} {{ pedido.last_name }}
+                                    </td>
+                                    <td class="px-6 py-6 text-xs font-medium text-slate-500 dark:text-gray-400">
+                                        {{ pedido.email }}
+                                    </td>
+                                    <td class="px-6 py-6 text-center">
+                                        <form action="{% url 'dashboard:order_toggle_payment' pedido.id %}" method="POST">
+                                            {% csrf_token %}
+                                            <button type="submit" class="px-4 py-2 rounded-xl font-black text-[10px] uppercase tracking-tighter border transition-all
+                                                {% if pedido.paid %} 
+                                                    bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500 hover:text-white
+                                                {% else %} 
+                                                    bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 hover:bg-rose-500 hover:text-white
+                                                {% endif %}">
+                                                {% if pedido.paid %} PAGADO {% else %} PENDIENTE {% endif %}
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="px-6 py-6 text-right text-slate-400 dark:text-gray-500 text-xs font-bold rounded-r-2xl">
+                                        {{ pedido.created|date:"d M, Y" }}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="p-20 text-center text-slate-400 italic font-medium uppercase tracking-widest text-xs">
+                                        No hay pedidos registrados en la red.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Scrollbar sutil para la tabla en móviles */
+    .custom-scrollbar::-webkit-scrollbar { height: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; }
+    
+    /* Evitar parpadeo antes de GSAP */
+    .sidebar-anim, .main-content-anim { opacity: 0; }
+</style>
+
+<script>
+    window.addEventListener('load', () => {
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" }});
+
+        tl.to(".sidebar-anim", {
+            opacity: 1,
+            x: 0,
+            duration: 1.2,
+            startAt: { x: -30 }
+        });
+
+        tl.to(".main-content-anim", {
+            opacity: 1,
+            y: 0,
+            duration: 1.2,
+            startAt: { y: 40 }
+        }, "-=1");
+
+        gsap.from("tbody tr", {
+            opacity: 0,
+            y: 20,
+            stagger: 0.05,
+            duration: 0.8,
+            delay: 0.5
+        });
+    });
+</script>
+{% endblock %}

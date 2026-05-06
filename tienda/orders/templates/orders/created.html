@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-16 text-center">
+    <div class="bg-white p-12 rounded-3xl border border-gray-100 shadow-sm">
+        <div class="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-8">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+
+        <h1 class="text-4xl font-black text-gray-900 mb-4">Pedido #{{ order.id }} Registrado</h1>
+        
+        <p class="text-gray-500 mb-8 text-lg">
+            ¡Hola, <span class="font-bold text-gray-900">{{ order.first_name }}</span>! 
+            Tu pedido ha sido guardado correctamente. <br>
+            El total a pagar es de: 
+            <span class="text-indigo-600 font-black text-2xl ml-1">${{ order.get_total_cost }}</span>
+        </p>
+
+        <div class="space-y-4">
+            <a href="{% url 'orders:payment_process' %}" 
+               class="inline-block w-full max-w-sm bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100">
+                Pagar con Tarjeta (Visa/Débito)
+            </a>
+            
+            <div class="block">
+                <a href="{% url 'home' %}" class="text-gray-400 hover:text-indigo-600 font-medium transition-colors text-sm">
+                    ← Volver a la tienda y pagar después
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-12 flex justify-center gap-6 grayscale opacity-30">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" class="h-4">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" class="h-6">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" class="h-5">
+        </div>
+    </div>
+</div>
+{% endblock %}

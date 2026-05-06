@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto my-20 p-10 bg-white dark:bg-gray-900 rounded-[3rem] shadow-2xl dark:shadow-none border border-gray-100 dark:border-gray-800">
+    <div class="text-center mb-10">
+        <span class="text-pink-600 dark:text-pink-400 font-black uppercase tracking-widest text-xs">Catálogo</span>
+        <h1 class="text-4xl font-black text-gray-900 dark:text-white mt-2">Editar Categoría</h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-2 italic">Cambia el nombre o la imagen representativa</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        
+        {% if category.image %}
+        <div class="mb-6">
+            <label class="block text-sm font-black text-gray-700 dark:text-gray-300 mb-2 uppercase italic">Imagen Actual:</label>
+            <div class="relative h-48 w-full rounded-3xl overflow-hidden shadow-lg border border-gray-100 dark:border-gray-800">
+                <img src="{{ category.image.url }}" class="absolute inset-0 w-full h-full object-cover">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="space-y-4 custom-form">
+            {{ form.as_p }}
+        </div>
+
+        <div class="flex gap-4 pt-6">
+            <button type="submit" class="flex-1 bg-gray-900 dark:bg-pink-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-pink-600 dark:hover:bg-pink-500 transition-all shadow-lg">
+                Actualizar Categoría
+            </button>
+            <a href="{% url 'dashboard:index' %}" class="flex-1 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 py-4 rounded-2xl font-black uppercase tracking-widest text-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+                Volver
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Estilos base para los inputs */
+    .custom-form input, .custom-form select, .custom-form textarea {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 1rem;
+        border: 2px solid #f3f4f6;
+        outline: none;
+        font-weight: 600;
+        background-color: #fff;
+        color: #1f2937;
+        transition: all 0.3s;
+    }
+
+    /* Ajuste para Modo Oscuro en los inputs */
+    .dark .custom-form input, 
+    .dark .custom-form select, 
+    .dark .custom-form textarea {
+        background-color: #111827; /* Fondo muy oscuro */
+        border-color: #374151;    /* Borde gris oscuro */
+        color: #f9fafb;           /* Texto casi blanco */
+    }
+
+    .custom-form input:focus { border-color: #ec4899; }
+    .custom-form p { margin-bottom: 1.5rem; }
+    
+    /* Etiquetas adaptativas */
+    .custom-form label { 
+        font-weight: 900; 
+        font-size: 0.75rem; 
+        text-transform: uppercase; 
+        color: #6b7280; 
+        display: block; 
+        margin-bottom: 0.5rem; 
+    }
+    
+    .dark .custom-form label {
+        color: #9ca3af; /* Gris más claro para que se lea en fondo oscuro */
+    }
+</style>
+{% endblock %}

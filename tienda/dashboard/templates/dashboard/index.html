@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 min-h-screen text-gray-800 dark:text-white">
+    <div class="flex flex-col md:flex-row gap-8">
+        
+        <div class="md:w-64 space-y-4">
+            <h2 class="text-xs font-black text-gray-500 uppercase tracking-widest mb-4">Administración</h2>
+            
+            <a href="{% url 'dashboard:index' %}" class="block p-4 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-500/20">
+                📊 Panel Principal
+            </a>
+
+            <a href="{% url 'dashboard:order_list' %}" class="block p-4 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:text-white rounded-2xl font-bold border border-gray-200 dark:border-gray-800 transition-all">
+                🛒 Gestión de Pedidos
+            </a>
+            
+            <a href="{% url 'products:ofertas_list' %}" class="flex items-center justify-between w-full px-6 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black transition-all shadow-lg shadow-blue-500/20">
+                <span class="uppercase italic text-sm">REBAJAS DEL DIA</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+
+            <a href="{% url 'products:product_list' %}" class="block p-4 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 rounded-2xl font-bold border border-gray-200 dark:border-gray-800">
+                📦 Inventario Público
+            </a>
+        </div>
+
+        <div class="flex-1 space-y-8">
+            
+            <div class="bg-white dark:bg-gray-900/50 rounded-[2.5rem] border border-gray-200 dark:border-gray-800 p-8 shadow-sm">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-6">
+                    <h3 class="text-xl font-black uppercase italic text-gray-900 dark:text-white">📊 Actividad Reciente</h3>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full md:w-auto">
+                        <div class="text-center px-4 py-2 bg-green-500/10 rounded-xl border border-green-500/20">
+                            <p class="text-[10px] text-green-600 dark:text-green-500 font-black uppercase">Ventas</p>
+                            <p class="text-xl font-black text-gray-900 dark:text-white">{{ total_ventas }}</p>
+                        </div>
+
+                        <div class="text-center px-4 py-2 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
+                            <p class="text-[10px] text-emerald-600 dark:text-emerald-500 font-black uppercase">Recaudado</p>
+                            <p class="text-xl font-black text-gray-900 dark:text-white">${{ total_recaudado|floatformat:2 }}</p>
+                        </div>
+
+                        <div class="text-center px-4 py-2 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                            <p class="text-[10px] text-amber-600 dark:text-amber-500 font-black uppercase">Pendientes</p>
+                            <p class="text-xl font-black text-gray-900 dark:text-white">{{ pedidos_pendientes }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-gray-500 text-[10px] uppercase font-bold border-b border-gray-200 dark:border-gray-800">
+                            <tr>
+                                <th class="p-4">Cliente</th>
+                                <th class="p-4">Fecha</th>
+                                <th class="p-4 text-center">Estado</th>
+                                <th class="p-4 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                            {% for pedido in ultimos_pedidos %}
+                            <tr class="text-sm hover:bg-gray-50 dark:hover:bg-gray-800/10">
+                                <td class="p-4 font-bold text-gray-900 dark:text-white">{{ pedido.first_name }} {{ pedido.last_name }}</td>
+                                <td class="p-4 text-gray-500 dark:text-gray-400">{{ pedido.created|date:"d M" }}</td>
+                                <td class="p-4 text-center">
+                                    {% if pedido.paid %}
+                                        <span class="px-3 py-1 bg-green-500/20 text-green-600 dark:text-green-400 rounded-full text-[10px] font-black uppercase">Pagado</span>
+                                    {% else %}
+                                        <span class="px-3 py-1 bg-red-500/20 text-red-600 dark:text-red-400 rounded-full text-[10px] font-black uppercase">Pendiente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 text-right">
+                                    <a href="{% url 'dashboard:order_list' %}" class="text-indigo-600 dark:text-indigo-400 font-bold text-xs hover:underline">Ver Todo</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="p-6 text-center text-gray-500 italic">No hay pedidos registrados hoy.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900/50 rounded-[2.5rem] border border-gray-200 dark:border-gray-800 p-8 shadow-sm">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-2xl font-black uppercase italic text-gray-900 dark:text-white">🔥 Gestión de Rebajas</h3>
+                    <a href="{% url 'dashboard:product_create' %}" class="bg-pink-600 text-white px-6 py-3 rounded-xl font-black text-xs uppercase italic hover:bg-pink-700 transition-all shadow-lg shadow-pink-500/20">
+                        + Nueva Oferta
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {% for producto in productos_en_oferta %}
+                    <div class="bg-gray-50 dark:bg-[#111827] border border-gray-200 dark:border-gray-800 p-4 rounded-2xl flex items-center justify-between border-l-4 border-pink-500">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
+                                {% if producto.image %}
+                                    <img src="{{ producto.image.url }}" class="w-full h-full object-cover cursor-zoom-in" onmousemove="zoom(event)" onmouseleave="resetZoom(event)">
+                                {% else %}
+                                    <span class="text-xl">🖼️</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white">{{ producto.name }}</h4>
+                                <p class="text-xs font-black text-pink-500">${{ producto.discount_price }}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 text-xs">
+                            <a href="{% url 'dashboard:product_edit' producto.id %}" class="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-700 dark:text-white font-bold">Editar</a>
+                            <form action="{% url 'dashboard:product_toggle_star' producto.id %}" method="POST" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="p-2 bg-red-500/10 text-red-600 dark:text-red-500 rounded-lg font-bold">Quitar</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-span-2 text-center p-8 bg-gray-50 dark:bg-gray-800/20 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800">
+                        <p class="text-gray-500 italic">No hay productos en oferta activa. Pulsa la ★ en el inventario.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900/50 rounded-[2.5rem] border border-gray-200 dark:border-gray-800 p-8 shadow-sm">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-black uppercase italic text-gray-900 dark:text-white">📁 Categorías</h3>
+                    <a href="{% url 'dashboard:category_create' %}" class="bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30 px-4 py-2 rounded-xl font-black text-[10px] uppercase italic hover:bg-indigo-600 hover:text-white transition-all">
+                        + Nueva Categoría
+                    </a>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {% for cat in categories %}
+                    <div class="bg-gray-50 dark:bg-[#111827] border border-gray-200 dark:border-gray-800 p-4 rounded-3xl text-center">
+                        {% if cat.image %}
+                            <img src="{{ cat.image.url }}" class="w-12 h-12 mx-auto rounded-full object-cover mb-2 border-2 border-indigo-500/20">
+                        {% else %}
+                            <div class="w-12 h-12 mx-auto rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center mb-2 text-xl">📁</div>
+                        {% endif %}
+                        <p class="text-[10px] font-black uppercase text-gray-600 dark:text-gray-400 mb-3 truncate">{{ cat.name }}</p>
+                        <div class="flex justify-center">
+                            <a href="{% url 'dashboard:category_edit' cat.id %}" class="text-[9px] bg-indigo-600/10 dark:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full font-bold hover:bg-indigo-600 hover:text-white transition-all">
+                                EDITAR
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900/50 rounded-[2.5rem] border border-gray-200 dark:border-gray-800 p-8 shadow-sm">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <h3 class="text-xl font-black uppercase italic text-gray-900 dark:text-white">📦 Inventario Completo</h3>
+                    
+                    <form method="GET" action="{% url 'dashboard:index' %}" class="relative w-full md:w-64">
+                        <input type="text" name="search" placeholder="Buscar producto..." value="{{ request.GET.search|default:'' }}" class="w-full bg-gray-50 dark:bg-[#0b0f1a] border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-indigo-500 outline-none">
+                        <button type="submit" class="absolute right-3 top-2 text-gray-400">🔍</button>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-gray-500 text-[10px] uppercase font-bold border-b border-gray-200 dark:border-gray-800">
+                            <tr>
+                                <th class="p-4">Producto</th>
+                                <th class="p-4 text-center">Stock</th>
+                                <th class="p-4 text-center">Precio</th>
+                                <th class="p-4 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                            {% for product in all_products %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/20 transition-all">
+                                <td class="p-4 flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-150 cursor-zoom-in">
+                                        {% else %}
+                                            <div class="text-[8px] dark:text-gray-400">S/F</div>
+                                        {% endif %}
+                                    </div>
+                                    <span class="font-bold text-sm text-gray-900 dark:text-white">{{ product.name }}</span>
+                                </td>
+                                <td class="p-4 text-center text-sm text-gray-600 dark:text-gray-400">{{ product.stock }}</td>
+                                <td class="p-4 text-center font-bold text-indigo-600 dark:text-indigo-400">
+                                    {% if product.discount_price > 0 %}
+                                        <div class="flex flex-col">
+                                            <span class="text-xs text-pink-500">${{ product.discount_price }}</span>
+                                            <span class="text-[9px] line-through text-gray-400">${{ product.price }}</span>
+                                        </div>
+                                    {% else %}
+                                        ${{ product.price }}
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 text-right flex items-center justify-end gap-3">
+                                    <form action="{% url 'dashboard:product_toggle_star' product.id %}" method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="p-1 hover:scale-125 transition-transform focus:outline-none">
+                                            {% if product.discount_price > 0 %}
+                                                <span class="text-yellow-500 text-lg">★</span>
+                                            {% else %}
+                                                <span class="text-gray-300 text-lg hover:text-yellow-400">☆</span>
+                                            {% endif %}
+                                        </button>
+                                    </form>
+
+                                    <a href="{% url 'dashboard:product_edit' product.id %}" class="text-blue-600 dark:text-blue-400 hover:underline text-xs font-bold uppercase">Editar</a>
+                                    <a href="{% url 'dashboard:product_delete' product.id %}" class="text-red-600 dark:text-red-500 hover:underline text-xs font-bold uppercase">Borrar</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="p-10 text-center text-gray-500 italic">No se encontraron productos.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function zoom(e) {
+        const img = e.target;
+        const x = e.offsetX / img.offsetWidth * 100;
+        const y = e.offsetY / img.offsetHeight * 100;
+        img.style.transformOrigin = `${x}% ${y}%`;
+        img.style.transform = "scale(2)";
+    }
+
+    function resetZoom(e) {
+        const img = e.target;
+        img.style.transform = "scale(1)";
+        img.style.transformOrigin = "center";
+    }
+</script>
+
+<style>
+    .cursor-zoom-in { cursor: zoom-in; }
+    img { transition: transform 0.2s ease-out; }
+</style>
+
+{% endblock %}

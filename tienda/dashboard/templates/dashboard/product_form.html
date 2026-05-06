@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10 bg-[#0b0f1a] min-h-screen text-white">
+    <div class="bg-gray-900/50 rounded-[2.5rem] border border-gray-800 p-8 shadow-2xl backdrop-blur-sm">
+        
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-4">
+                <a href="{% url 'dashboard:index' %}" class="p-3 bg-gray-800 rounded-2xl hover:bg-gray-700 transition-all">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </a>
+                <h2 class="text-3xl font-black uppercase italic tracking-tighter">{{ title }}</h2>
+            </div>
+        </div>
+
+        {% if form.errors %}
+        <div class="bg-red-500/10 border border-red-500/50 p-4 rounded-2xl mb-6">
+            <p class="text-red-500 text-xs font-black uppercase italic">⚠️ Error:</p>
+            <ul class="text-[10px] text-red-400 font-bold ml-4 list-disc">
+                {% for field, errors in form.errors.items %}
+                    <li>{{ field|upper }}: {{ errors.0 }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" action="." class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Categoría</label>
+                    <div class="custom-select-wrapper">
+                        {{ form.category }}
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Nombre del Producto</label>
+                    <input type="text" name="name" value="{{ form.name.value|default:'' }}" required
+                           class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 outline-none transition-all text-white w-full">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Precio Normal ($)</label>
+                    <input type="number" name="price" id="id_price" step="0.01" value="{{ form.price.value|default:'' }}" required
+                           class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 outline-none transition-all text-white w-full">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Stock</label>
+                    <input type="number" name="stock" value="{{ form.stock.value|default:'0' }}" 
+                           class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 outline-none transition-all text-white w-full">
+                </div>
+            </div>
+
+            <div class="bg-indigo-900/10 border border-indigo-500/20 p-6 rounded-3xl mt-6 space-y-6">
+                <h4 class="text-sm font-black uppercase italic text-indigo-400 flex items-center gap-2">
+                    ✨ Sección de Marketing (Apple Style)
+                </h4>
+                
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Título Grande de Marketing</label>
+                    <input type="text" name="marketing_title" value="{{ form.marketing_title.value|default:'' }}"
+                           class="bg-[#0b0f1a] border border-indigo-500/30 rounded-xl px-4 py-3 text-white w-full outline-none">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Descripción Detallada</label>
+                    <textarea name="detailed_description" rows="4" 
+                              class="bg-[#0b0f1a] border border-indigo-500/30 rounded-xl px-4 py-3 text-white w-full outline-none">{{ form.detailed_description.value|default:'' }}</textarea>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Imagen Tecnología (Sección Marketing)</label>
+                    <div class="bg-black/40 p-4 rounded-2xl border border-gray-800">
+                         <input type="file" name="tech_image" accept="image/*"
+                               class="text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer w-full">
+                    </div>
+                </div>
+
+                <hr class="border-indigo-500/10 my-4">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Título Ficha Técnica</label>
+                        <input type="text" name="specs_title" value="{{ form.specs_title.value|default:'' }}"
+                               class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-white w-full outline-none">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Especificaciones</label>
+                        <textarea name="specifications" rows="2" 
+                                  class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-white w-full outline-none">{{ form.specifications.value|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800/30 border border-gray-700 p-6 rounded-3xl mt-6">
+                <h4 class="text-sm font-black uppercase italic text-gray-300 mb-4 flex items-center gap-2">
+                    📸 Contenido de la Caja (Galería / Cuadrícula)
+                </h4>
+                <div class="flex flex-col gap-4">
+                    <label class="text-[10px] font-black uppercase text-indigo-400 tracking-widest">Selecciona varias fotos para la galería</label>
+                    
+                    <input type="file" name="extra_images" multiple accept="image/*"
+                           class="text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer w-full">
+                    
+                    {% if product and product.extra_images.all %}
+                    <div class="mt-4">
+                        <p class="text-[10px] text-gray-500 uppercase mb-2">Fotos actuales en la galería:</p>
+                        <div class="grid grid-cols-4 gap-4 p-4 bg-black/20 rounded-2xl border border-gray-800">
+                            {% for img in product.extra_images.all %}
+                            <div class="relative group aspect-square">
+                                <img src="{{ img.image.url }}" class="w-full h-full object-cover rounded-lg border border-gray-700 group-hover:opacity-50 transition-all">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-indigo-600/10 border border-indigo-500/30 p-6 rounded-3xl mt-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-black uppercase italic text-white flex items-center gap-2">
+                            🚀 ¿Añadir a Rebajas del Día?
+                        </h4>
+                        <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mt-1">
+                            Aparecerá con el botón <span class="text-indigo-400 italic">"COMPRAR CON VISA"</span>
+                        </p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="master-offer-toggle" class="sr-only peer">
+                        <div class="w-14 h-7 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-600"></div>
+                    </label>
+                </div>
+
+                <div id="discount-container" class="hidden mt-6 pt-6 border-t border-indigo-500/20">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-black uppercase italic text-pink-500 ml-2">Precio de Rebaja Final (Visa)</label>
+                        <input type="number" name="discount_price" id="id_discount_price" step="0.01" value="{{ form.discount_price.value|default:'0' }}"
+                               class="bg-[#0b0f1a] border border-pink-500/30 rounded-xl px-4 py-3 text-white text-lg font-bold w-full outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800/20 p-6 rounded-3xl space-y-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-black uppercase italic text-gray-500 ml-2">Descripción Corta</label>
+                    <textarea name="description" required class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-white w-full outline-none">{{ form.description.value|default:'' }}</textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-black uppercase italic text-gray-500">Imagen Principal</label>
+                         <input type="file" name="image" accept="image/*"
+                               class="text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer w-full mt-2">
+                    </div>
+                    <div>
+                        <label class="text-xs font-black uppercase italic text-gray-500">Slug (URL)</label>
+                        <input type="text" name="slug" value="{{ form.slug.value|default:'' }}" required
+                               class="bg-[#0b0f1a] border border-gray-800 rounded-xl px-4 py-3 text-white w-full outline-none mt-2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden">{{ form.available }}</div>
+
+            <div class="pt-6">
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase italic py-4 rounded-2xl transition-all shadow-lg shadow-indigo-500/20 tracking-widest">
+                    💾 Guardar y Actualizar Tienda
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .custom-select-wrapper select {
+        background-color: #0b0f1a !important;
+        border: 1px solid #1f2937 !important;
+        border-radius: 0.75rem !important;
+        padding: 0.75rem !important;
+        color: white !important;
+        width: 100%;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.getElementById('master-offer-toggle');
+        const container = document.getElementById('discount-container');
+        const dInput = document.getElementById('id_discount_price');
+        const pInput = document.getElementById('id_price');
+
+        toggle.addEventListener('change', function() {
+            if (this.checked) {
+                container.classList.remove('hidden');
+                if (!dInput.value || parseFloat(dInput.value) <= 0) {
+                    const price = parseFloat(pInput.value) || 0;
+                    dInput.value = (price * 0.90).toFixed(2);
+                }
+            } else {
+                container.classList.add('hidden');
+                dInput.value = "0";
+            }
+        });
+
+        if (dInput && parseFloat(dInput.value) > 0) {
+            toggle.checked = true;
+            container.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

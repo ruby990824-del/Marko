@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .reveal-item, .reveal-card, .category-card { opacity: 0; }
+</style>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    
+    <div class="relative rounded-[3rem] overflow-hidden mb-16 bg-gray-900 min-h-[500px] flex items-center shadow-2xl reveal-item">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover opacity-60">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent"></div>
+        </div>
+        
+        <div class="relative z-10 px-8 md:px-16 py-20 max-w-3xl">
+            <span class="inline-block bg-indigo-600 text-white font-black text-xs px-4 py-1.5 rounded-full uppercase tracking-widest mb-6">
+                Ofertas de Diciembre 2025
+            </span>
+            <h1 class="text-5xl md:text-7xl font-black text-white mb-6 leading-[1.1] tracking-tight">
+                ESTILO QUE DEFINE<br>
+                <span class="text-indigo-500">TU MUNDO.</span>
+            </h1>
+            
+            <div class="flex flex-wrap gap-4 mt-4">
+                <a href="{% url 'products:product_list' %}" class="bg-indigo-600 text-white px-8 py-4 rounded-full font-bold hover:bg-white hover:text-black transition-all transform hover:scale-105 shadow-lg shadow-indigo-500/20">
+                    Explorar Tienda
+                </a>
+                <a href="{% url 'products:ofertas_list' %}" class="bg-transparent border-2 border-white/30 text-white px-8 py-4 rounded-full font-bold hover:bg-white hover:text-black hover:border-white transition-all backdrop-blur-sm">
+                    Ver Rebajas del Día
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-20">
+        <div class="flex items-center justify-between mb-8 px-2 reveal-item">
+            <h2 class="text-3xl font-black text-gray-900 dark:text-white uppercase italic">Categorías</h2>
+            <div class="h-1 flex-grow mx-6 bg-gray-200 dark:bg-gray-800 rounded-full"></div>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {% for c in categories %}
+            <a href="{{ c.get_absolute_url }}" class="group relative bg-gray-900 rounded-[2.5rem] overflow-hidden h-48 flex items-center justify-center shadow-xl transition-all hover:-translate-y-2 border border-gray-800 category-card">
+                <div class="absolute inset-0 z-0">
+                    {% if c.image %}
+                        <img src="{{ c.image.url }}" class="w-full h-full object-cover opacity-50 group-hover:opacity-70 transition-opacity duration-500">
+                    {% else %}
+                        <div class="w-full h-full bg-indigo-900/20"></div>
+                    {% endif %}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                </div>
+
+                <div class="relative z-10 text-center px-4">
+                    <span class="text-white font-black text-lg uppercase italic tracking-tighter group-hover:scale-110 transition-transform inline-block">
+                        {{ c.name }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div>
+        <h2 class="text-3xl font-black text-gray-900 dark:text-white mb-8 px-2 uppercase italic reveal-item">Novedades</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for product in featured_products %}
+            <div class="group bg-white dark:bg-gray-900 rounded-[2.5rem] p-4 shadow-sm hover:shadow-2xl transition-all duration-500 border border-transparent dark:border-gray-800 relative reveal-card">
+                
+                {% if product.discount_price > 0 %}
+                <div class="absolute top-6 left-6 z-10 bg-red-600 text-white font-black px-4 py-2 rounded-2xl shadow-lg text-xs uppercase italic animate-pulse">
+                    Rebaja Visa
+                </div>
+                {% endif %}
+
+                <a href="{{ product.get_absolute_url }}" class="relative block overflow-hidden rounded-[2rem] aspect-square mb-6 bg-gray-50 dark:bg-gray-800">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="w-full h-full object-contain p-6 group-hover:scale-110 transition-transform duration-500">
+                    {% endif %}
+                </a>
+
+                <div class="px-2">
+                    <span class="text-indigo-500 font-bold text-xs uppercase">{{ product.category.name }}</span>
+                    <h3 class="font-black text-gray-900 dark:text-white text-lg mb-4 line-clamp-1 italic uppercase">{{ product.name }}</h3>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex flex-col">
+                            {% if product.discount_price > 0 %}
+                                <span class="text-gray-400 text-sm line-through font-bold">${{ product.price }}</span>
+                                <span class="text-red-600 font-black text-2xl tracking-tighter">${{ product.discount_price }}</span>
+                            {% else %}
+                                <span class="text-gray-900 dark:text-white font-black text-2xl tracking-tighter">${{ product.price }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="h-12 w-12 bg-gray-900 dark:bg-indigo-600 text-white rounded-2xl flex items-center justify-center hover:scale-110 transition-all shadow-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    window.addEventListener('load', () => {
+        if (typeof gsap !== 'undefined') {
+            // Animación para elementos de texto y títulos
+            gsap.to(".reveal-item", {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                stagger: 0.2,
+                startAt: { y: 30 },
+                ease: "power3.out"
+            });
+
+            // Animación para las tarjetas de categorías (efecto cascada)
+            gsap.to(".category-card", {
+                opacity: 1,
+                scale: 1,
+                duration: 0.8,
+                stagger: 0.1,
+                startAt: { scale: 0.9, opacity: 0 },
+                ease: "back.out(1.2)",
+                delay: 0.3
+            });
+
+            // Animación para las tarjetas de productos (al hacer scroll)
+            document.querySelectorAll('.reveal-card').forEach((card, index) => {
+                gsap.to(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 90%",
+                    },
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    startAt: { y: 40 },
+                    ease: "power2.out",
+                    delay: (index % 4) * 0.1 // Stagger suave por filas
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

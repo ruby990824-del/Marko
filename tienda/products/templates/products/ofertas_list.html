@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 bg-[#0b0f1a] min-h-screen text-white">
+    <div class="bg-red-600 rounded-[3rem] p-12 text-center mb-10 shadow-2xl shadow-red-900/40">
+        <span class="bg-white text-red-600 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest italic">Solo por tiempo limitado</span>
+        <h1 class="text-6xl font-black uppercase italic my-4 tracking-tighter leading-none">Grandes Rebajas</h1>
+        <p class="text-white/80 font-bold max-w-xl mx-auto text-sm uppercase italic">
+            Aprovecha nuestros descuentos exclusivos pagando con <span class="text-white underline">Visa Débito</span>.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+        {% for product in products %}
+            <div class="group bg-gray-900 rounded-[2.5rem] p-4 border border-gray-800 hover:border-indigo-500 transition-all relative">
+                
+                <div class="relative overflow-hidden rounded-[2rem] aspect-square mb-4 bg-black/20">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform">
+                    {% endif %}
+                    <div class="absolute top-4 right-4 bg-white/10 backdrop-blur-md border border-white/20 text-white text-[8px] font-black px-2 py-1 rounded-lg italic">
+                        VISA DÉBITO
+                    </div>
+                </div>
+
+                <h3 class="font-black uppercase italic text-lg mb-1 line-clamp-1">{{ product.name }}</h3>
+                
+                <div class="mb-4 flex items-center gap-2">
+                    {% if product.stock > 0 %}
+                        <span class="text-[9px] font-black uppercase italic {% if product.stock < 5 %}text-orange-500 animate-pulse{% else %}text-gray-500{% endif %}">
+                            ⚡ Quedan {{ product.stock }} unidades
+                        </span>
+                    {% else %}
+                        <span class="text-[9px] font-black uppercase italic text-red-500">Agotado temporalmente</span>
+                    {% endif %}
+                </div>
+                
+                <div class="flex items-center justify-between mt-auto">
+                    <div class="flex flex-col">
+                        <span class="text-red-500 font-black text-2xl tracking-tighter">${{ product.discount_price }}</span>
+                        <span class="text-gray-500 line-through text-xs font-bold">${{ product.price }}</span>
+                    </div>
+
+                    <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" {% if product.stock <= 0 %}disabled{% endif %} class="h-10 w-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center hover:scale-110 transition-all shadow-lg {% if product.stock <= 0 %}opacity-20 grayscale cursor-not-allowed{% endif %}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full py-20 text-center bg-gray-900/50 rounded-[3rem] border-2 border-dashed border-gray-800">
+                <h3 class="text-2xl font-black uppercase italic text-gray-600">No hay ofertas activas hoy</h3>
+                <p class="text-gray-700 text-xs mt-2 uppercase font-bold tracking-widest">Activa la pleca en el dashboard para ver rebajas Visa</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

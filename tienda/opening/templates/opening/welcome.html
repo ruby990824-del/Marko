@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido - Mi Tienda Virtual</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Fondo negro total */
+        body { 
+            background-color: #000; 
+            overflow: hidden; 
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* Animación de la cortina deslizándose hacia arriba */
+        .curtain-up {
+            transform: translateY(-100%);
+            transition: transform 0.9s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        /* Efecto de degradado exacto para la palabra "Virtual" */
+        .gradient-text {
+            background: linear-gradient(to right, #ffffff 10%, #818cf8 40%, #22d3ee 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Animación de entrada para el logo al cargar la página */
+        .reveal-content {
+            animation: fadeInUp 1.5s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="cursor-pointer">
+
+    <div id="welcome-screen" class="fixed inset-0 bg-black flex flex-col items-center justify-center z-50">
+        
+        <div class="reveal-content text-center px-4">
+            <div class="mb-10">
+                <h1 class="text-white text-6xl md:text-9xl font-bold tracking-tighter leading-none">
+                    Mi Tienda <br>
+                    <span class="gradient-text font-black">Virtual</span>
+                </h1>
+            </div>
+
+            <div class="mt-16 flex flex-col items-center gap-6">
+                <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-gray-600 to-transparent"></div>
+                
+                <p class="text-gray-400 text-[10px] md:text-xs tracking-[0.8em] uppercase animate-pulse font-medium">
+                    Click para entrar
+                </p>
+                
+                <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-gray-600 to-transparent"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const screen = document.getElementById('welcome-screen');
+
+        // Detecta el clic en cualquier parte para activar la cortina
+        document.body.onclick = () => {
+            // Activa el deslizamiento
+            screen.classList.add('curtain-up');
+
+            // Redirige a la tienda cuando la cortina casi termina de subir
+            setTimeout(() => {
+                window.location.href = "{% url 'products:home' %}"; 
+            }, 850);
+        };
+    </script>
+</body>
+</html>
